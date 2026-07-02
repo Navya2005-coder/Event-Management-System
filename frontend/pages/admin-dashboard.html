@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard – EventHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">⚡ <span>Event</span>Hub</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="events.html">Events</a></li>
+    <li><a href="admin-dashboard.html" class="active">Admin</a></li>
+  </ul>
+  <div class="nav-actions" id="nav-auth"></div>
+  <div class="hamburger"><span></span><span></span><span></span></div>
+</nav>
+
+<div class="dashboard-grid">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:.75rem">Admin Panel</div>
+    <ul class="sidebar-nav">
+      <li><a href="#" class="active" onclick="showSection('overview')">📊 Overview</a></li>
+      <li><a href="#" onclick="showSection('events')">📅 Manage Events</a></li>
+      <li><a href="#" onclick="showSection('users')">👥 Manage Users</a></li>
+      <li><a href="#" onclick="showSection('bookings')">📋 Booking Reports</a></li>
+    </ul>
+    <div style="border-top:1px solid var(--border);margin-top:1.5rem;padding-top:1rem">
+      <button class="btn btn-danger btn-sm btn-full" onclick="logout()">Logout</button>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main>
+
+    <!-- ── Overview ─────────────────────────────────────────────── -->
+    <section id="section-overview">
+      <h2 class="section-title" style="margin-bottom:1.25rem">Dashboard Overview</h2>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-value" id="kpi-events">—</div><div class="kpi-label">Total Events</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="kpi-users">—</div><div class="kpi-label">Registered Users</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="kpi-bookings">—</div><div class="kpi-label">Total Bookings</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="kpi-confirmed">—</div><div class="kpi-label">Confirmed</div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:1.5rem">
+        <div class="card">
+          <h3 style="font-size:.9rem;font-weight:700;margin-bottom:1rem;color:var(--text-secondary)">RECENT EVENTS</h3>
+          <div id="recent-events-list"></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:.9rem;font-weight:700;margin-bottom:1rem;color:var(--text-secondary)">RECENT BOOKINGS</h3>
+          <div id="recent-bookings-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Manage Events ─────────────────────────────────────────── -->
+    <section id="section-events" class="hidden">
+      <div class="section-header">
+        <h2 class="section-title">Manage Events</h2>
+        <button class="btn btn-primary" onclick="openModal('event-modal');resetEventForm()">+ Create Event</button>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Event Name</th><th>Category</th><th>Date</th><th>Venue</th><th>Capacity</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="events-table-body">
+              <tr><td colspan="7" style="text-align:center;padding:2rem"><div class="spinner" style="margin:auto"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Manage Users ──────────────────────────────────────────── -->
+    <section id="section-users" class="hidden">
+      <h2 class="section-title" style="margin-bottom:1.25rem">Manage Users</h2>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="users-table-body">
+              <tr><td colspan="6" style="text-align:center;padding:2rem"><div class="spinner" style="margin:auto"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Booking Reports ───────────────────────────────────────── -->
+    <section id="section-bookings" class="hidden">
+      <h2 class="section-title" style="margin-bottom:1.25rem">Booking Reports</h2>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>User</th><th>Event</th><th>Event Date</th><th>Booked On</th><th>Status</th></tr>
+            </thead>
+            <tbody id="bookings-table-body">
+              <tr><td colspan="6" style="text-align:center;padding:2rem"><div class="spinner" style="margin:auto"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Create / Edit Event Modal -->
+<div class="modal-overlay" id="event-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title" id="event-modal-title">Create Event</h3>
+      <button class="modal-close" onclick="closeModal('event-modal')">✕</button>
+    </div>
+    <form id="event-form" novalidate>
+      <input type="hidden" id="edit-event-id" />
+      <div class="form-group">
+        <label for="ev-name">Event Name</label>
+        <input type="text" id="ev-name" class="form-control" placeholder="e.g. Tech Summit 2025" />
+        <div class="error-msg"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="form-group" style="margin-bottom:0">
+          <label for="ev-category">Category</label>
+          <select id="ev-category" class="form-control">
+            <option value="">Select…</option>
+            <option value="Technology">Technology</option>
+            <option value="Music">Music</option>
+            <option value="Business">Business</option>
+            <option value="Arts">Arts</option>
+            <option value="Health">Health</option>
+            <option value="Food">Food</option>
+            <option value="Sports">Sports</option>
+            <option value="Education">Education</option>
+          </select>
+          <div class="error-msg"></div>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label for="ev-date">Event Date</label>
+          <input type="date" id="ev-date" class="form-control" />
+          <div class="error-msg"></div>
+        </div>
+      </div>
+      <div class="form-group mt-2">
+        <label for="ev-venue">Venue</label>
+        <input type="text" id="ev-venue" class="form-control" placeholder="Venue name and location" />
+        <div class="error-msg"></div>
+      </div>
+      <div class="form-group">
+        <label for="ev-capacity">Capacity</label>
+        <input type="number" id="ev-capacity" class="form-control" placeholder="e.g. 500" min="1" />
+        <div class="error-msg"></div>
+      </div>
+      <div class="form-group">
+        <label for="ev-description">Description</label>
+        <textarea id="ev-description" class="form-control" rows="3" placeholder="Brief description of the event…" style="resize:vertical"></textarea>
+      </div>
+      <div id="event-form-error" style="color:var(--danger);font-size:.85rem;margin-bottom:.75rem;display:none"></div>
+      <div style="display:flex;gap:.75rem">
+        <button type="submit" class="btn btn-primary btn-lg" style="flex:1" id="event-save-btn">Save Event</button>
+        <button type="button" class="btn btn-outline" onclick="closeModal('event-modal')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <h3 class="modal-title">Delete Event?</h3>
+      <button class="modal-close" onclick="closeModal('delete-modal')">✕</button>
+    </div>
+    <p style="color:var(--text-secondary);margin-bottom:1.5rem">This will permanently delete the event and all its bookings. This action cannot be undone.</p>
+    <div style="display:flex;gap:.75rem">
+      <button class="btn btn-danger btn-lg" style="flex:1" id="confirm-delete-btn" onclick="confirmDeleteEvent()">Delete</button>
+      <button class="btn btn-outline" onclick="closeModal('delete-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/utils.js"></script>
+<script>
+  if (!requireAdmin()) { /* redirected */ }
+
+  let events = [], users = [], bookings = [];
+  let deleteEventId = null;
+
+  // ── Section navigation ───────────────────────────────────────
+  function showSection(name) {
+    ['overview','events','users','bookings'].forEach(s => {
+      document.getElementById(`section-${s}`).classList.toggle('hidden', s !== name);
+    });
+    document.querySelectorAll('.sidebar-nav a').forEach((a, i) => {
+      const names = ['overview','events','users','bookings'];
+      a.classList.toggle('active', names[i] === name);
+    });
+    if (name === 'events')   loadEventsTable();
+    if (name === 'users')    loadUsersTable();
+    if (name === 'bookings') loadBookingsTable();
+  }
+
+  // ── Load overview ────────────────────────────────────────────
+  async function loadOverview() {
+    try { events   = await API.getEvents();      } catch { events   = getDemoEvents();   }
+    try { users    = await API.getAllUsers();     } catch { users    = getDemoUsers();    }
+    try { bookings = await API.allBookings();    } catch { bookings = getDemoBookings(); }
+
+    document.getElementById('kpi-events').textContent    = events.length;
+    document.getElementById('kpi-users').textContent     = users.length;
+    document.getElementById('kpi-bookings').textContent  = bookings.length;
+    document.getElementById('kpi-confirmed').textContent = bookings.filter(b=>b.status==='confirmed').length;
+
+    document.getElementById('recent-events-list').innerHTML = events.slice(0,4).map(e => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--border)">
+        <span style="font-size:.875rem;font-weight:600">${e.eventName||e.event_name}</span>
+        <span class="category-badge">${e.category}</span>
+      </div>`).join('') || '<div class="text-muted" style="font-size:.85rem">No events</div>';
+
+    document.getElementById('recent-bookings-list').innerHTML = bookings.slice(0,4).map(b => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--border)">
+        <span style="font-size:.875rem">${b.userName||b.user_name||'User'} → ${b.eventName||b.event_name||'Event'}</span>
+        <span class="badge ${b.status==='confirmed'?'badge-success':'badge-danger'}">${b.status}</span>
+      </div>`).join('') || '<div class="text-muted" style="font-size:.85rem">No bookings</div>';
+  }
+
+  // ── Events Table ─────────────────────────────────────────────
+  async function loadEventsTable() {
+    try { events = await API.getEvents(); } catch { events = getDemoEvents(); }
+    document.getElementById('events-table-body').innerHTML = events.map((e,i) => `
+      <tr>
+        <td style="color:var(--text-muted)">${i+1}</td>
+        <td style="font-weight:600">${e.eventName||e.event_name}</td>
+        <td><span class="category-badge">${e.category}</span></td>
+        <td>${fmtDate(e.eventDate||e.event_date)}</td>
+        <td style="color:var(--text-secondary);font-size:.82rem">${e.venue}</td>
+        <td>${e.capacity}</td>
+        <td style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <button class="btn btn-outline btn-sm" onclick='editEvent(${JSON.stringify(e)})'>Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="openDeleteModal(${e.eventId||e.event_id})">Delete</button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="7"><div class="empty-state">No events found.</div></td></tr>';
+  }
+
+  // ── Users Table ──────────────────────────────────────────────
+  async function loadUsersTable() {
+    try { users = await API.getAllUsers(); } catch { users = getDemoUsers(); }
+    document.getElementById('users-table-body').innerHTML = users.map((u,i) => `
+      <tr>
+        <td style="color:var(--text-muted)">${i+1}</td>
+        <td style="font-weight:600">${u.name}</td>
+        <td style="color:var(--text-secondary)">${u.email}</td>
+        <td>${u.phone||'—'}</td>
+        <td style="color:var(--text-muted);font-size:.82rem">${fmtDate(u.createdAt||u.created_at||'2025-07-01')}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteUser(${u.userId||u.id}, '${u.name.replace(/'/g,"\\'")}')">Remove</button></td>
+      </tr>`).join('') || '<tr><td colspan="6"><div class="empty-state">No users found.</div></td></tr>';
+  }
+
+  // ── Bookings Table ───────────────────────────────────────────
+  async function loadBookingsTable() {
+    try { bookings = await API.allBookings(); } catch { bookings = getDemoBookings(); }
+    document.getElementById('bookings-table-body').innerHTML = bookings.map((b,i) => `
+      <tr>
+        <td style="color:var(--text-muted)">${i+1}</td>
+        <td style="font-weight:600">${b.userName||b.user_name||'—'}</td>
+        <td>${b.eventName||b.event_name||'—'}</td>
+        <td>${fmtDate(b.eventDate||b.event_date)}</td>
+        <td style="color:var(--text-muted)">${fmtDate(b.bookingDate||b.booking_date)}</td>
+        <td><span class="badge ${b.status==='confirmed'?'badge-success':'badge-danger'}">${b.status}</span></td>
+      </tr>`).join('') || '<tr><td colspan="6"><div class="empty-state">No bookings found.</div></td></tr>';
+  }
+
+  // ── Event Form ───────────────────────────────────────────────
+  const validateEvent = Validator.attach('event-form', {
+    'ev-name':     ['required', ['minLen', 3]],
+    'ev-category': ['required'],
+    'ev-date':     ['required', 'future'],
+    'ev-venue':    ['required'],
+    'ev-capacity': ['required', 'positive'],
+  });
+
+  function resetEventForm() {
+    document.getElementById('event-form').reset();
+    document.getElementById('edit-event-id').value = '';
+    document.getElementById('event-modal-title').textContent = 'Create Event';
+    document.getElementById('event-save-btn').textContent = 'Save Event';
+  }
+
+  function editEvent(e) {
+    document.getElementById('edit-event-id').value  = e.eventId || e.event_id;
+    document.getElementById('ev-name').value        = e.eventName || e.event_name;
+    document.getElementById('ev-category').value    = e.category;
+    document.getElementById('ev-date').value        = e.eventDate || e.event_date;
+    document.getElementById('ev-venue').value       = e.venue;
+    document.getElementById('ev-capacity').value    = e.capacity;
+    document.getElementById('ev-description').value = e.description || '';
+    document.getElementById('event-modal-title').textContent = 'Edit Event';
+    document.getElementById('event-save-btn').textContent    = 'Update Event';
+    openModal('event-modal');
+  }
+
+  document.getElementById('event-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validateEvent()) return;
+    const btn = document.getElementById('event-save-btn');
+    btn.disabled = true; btn.innerHTML = '<div class="spinner"></div>';
+    const admin = Session.get();
+    const payload = {
+      eventName:   document.getElementById('ev-name').value.trim(),
+      category:    document.getElementById('ev-category').value,
+      eventDate:   document.getElementById('ev-date').value,
+      venue:       document.getElementById('ev-venue').value.trim(),
+      capacity:    parseInt(document.getElementById('ev-capacity').value),
+      description: document.getElementById('ev-description').value.trim(),
+      createdBy:   admin.id,
+    };
+    const editId = document.getElementById('edit-event-id').value;
+    try {
+      if (editId) {
+        try { await API.updateEvent(editId, payload); } catch { /* demo */ }
+        const idx = events.findIndex(ev => (ev.eventId||ev.event_id) == editId);
+        if (idx > -1) events[idx] = { ...events[idx], ...payload };
+        Toast.success('Event updated successfully!');
+      } else {
+        const newId = Date.now();
+        try { await API.createEvent(payload); } catch { /* demo */ }
+        events.unshift({ event_id: newId, ...payload });
+        Toast.success('Event created successfully!');
+      }
+      closeModal('event-modal');
+      loadEventsTable();
+      document.getElementById('kpi-events').textContent = events.length;
+    } catch {
+      document.getElementById('event-form-error').textContent = 'Save failed. Please try again.';
+      document.getElementById('event-form-error').style.display = 'block';
+    } finally {
+      btn.disabled = false; btn.innerHTML = editId ? 'Update Event' : 'Save Event';
+    }
+  });
+
+  function openDeleteModal(id) { deleteEventId = id; openModal('delete-modal'); }
+
+  async function confirmDeleteEvent() {
+    const btn = document.getElementById('confirm-delete-btn');
+    btn.disabled = true; btn.innerHTML = '<div class="spinner"></div>';
+    try {
+      try { await API.deleteEvent(deleteEventId); } catch { /* demo */ }
+      events = events.filter(e => (e.eventId||e.event_id) !== deleteEventId);
+      closeModal('delete-modal');
+      loadEventsTable();
+      document.getElementById('kpi-events').textContent = events.length;
+      Toast.success('Event deleted.');
+    } finally {
+      btn.disabled = false; btn.innerHTML = 'Delete';
+    }
+  }
+
+  async function deleteUser(id, name) {
+    if (!confirm(`Remove user "${name}"? This cannot be undone.`)) return;
+    try {
+      try { await API.deleteUser(id); } catch { /* demo */ }
+      users = users.filter(u => (u.userId||u.id) !== id);
+      loadUsersTable();
+      document.getElementById('kpi-users').textContent = users.length;
+      Toast.success(`User "${name}" removed.`);
+    } catch { Toast.error('Delete failed.'); }
+  }
+
+  // ── Demo data ────────────────────────────────────────────────
+  function getDemoEvents() {
+    return [
+      { event_id:1, event_name:'Tech Summit 2025',        category:'Technology', event_date:'2025-08-15', venue:'HICC, Hyderabad',          capacity:500  },
+      { event_id:2, event_name:'Music Fest Hyderabad',    category:'Music',      event_date:'2025-09-01', venue:'Lal Bahadur Stadium',       capacity:2000 },
+      { event_id:3, event_name:'Startup Pitch Night',     category:'Business',   event_date:'2025-08-25', venue:'T-Hub, Hyderabad',          capacity:150  },
+      { event_id:4, event_name:'Photography Workshop',    category:'Arts',       event_date:'2025-08-20', venue:'Salar Jung Museum',         capacity:50   },
+      { event_id:5, event_name:'Yoga & Wellness Retreat', category:'Health',     event_date:'2025-09-10', venue:'Hussain Sagar Lake Front',  capacity:200  },
+      { event_id:6, event_name:'Food & Cuisine Expo',     category:'Food',       event_date:'2025-08-30', venue:'HITEX Exhibition Centre',   capacity:1000 },
+    ];
+  }
+  function getDemoUsers() {
+    return [
+      { id:2, name:'Alice Johnson', email:'alice@example.com', phone:'9876543210', created_at:'2025-07-01' },
+      { id:3, name:'Bob Smith',     email:'bob@example.com',   phone:'9123456789', created_at:'2025-07-02' },
+      { id:4, name:'Carol White',   email:'carol@example.com', phone:'9988776655', created_at:'2025-07-03' },
+    ];
+  }
+  function getDemoBookings() {
+    return [
+      { booking_id:1, user_name:'Alice Johnson', event_name:'Tech Summit 2025',     event_date:'2025-08-15', booking_date:'2025-07-01', status:'confirmed' },
+      { booking_id:2, user_name:'Alice Johnson', event_name:'Startup Pitch Night',  event_date:'2025-08-25', booking_date:'2025-07-02', status:'confirmed' },
+      { booking_id:3, user_name:'Bob Smith',     event_name:'Tech Summit 2025',     event_date:'2025-08-15', booking_date:'2025-07-03', status:'confirmed' },
+      { booking_id:4, user_name:'Bob Smith',     event_name:'Music Fest Hyderabad', event_date:'2025-09-01', booking_date:'2025-07-04', status:'confirmed' },
+      { booking_id:5, user_name:'Carol White',   event_name:'Yoga & Wellness',      event_date:'2025-09-10', booking_date:'2025-07-05', status:'cancelled' },
+    ];
+  }
+
+  loadOverview();
+</script>
+</body>
+</html>

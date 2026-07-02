@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Run EventHub Server",
+      "request": "launch",
+      "mainClass": "com.eventmanagement.server.Main",
+      "projectName": "EventManagementSystem-VSCode",
+      "vmArgs": "",
+      "console": "internalConsole"
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Bookings – EventHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">⚡ <span>Event</span>Hub</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="events.html">Events</a></li>
+    <li><a href="my-bookings.html" class="active">My Bookings</a></li>
+  </ul>
+  <div class="nav-actions" id="nav-auth"></div>
+  <div class="hamburger"><span></span><span></span><span></span></div>
+</nav>
+
+<div class="page">
+  <div class="container">
+
+    <!-- Profile Summary Card -->
+    <div class="card" style="display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem;flex-wrap:wrap">
+      <div style="width:56px;height:56px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;flex-shrink:0" id="avatar-initials">?</div>
+      <div style="flex:1">
+        <div style="font-size:1.1rem;font-weight:700" id="profile-name">Loading…</div>
+        <div style="color:var(--text-secondary);font-size:.875rem" id="profile-email"></div>
+      </div>
+      <a href="profile.html" class="btn btn-outline btn-sm">Edit Profile</a>
+    </div>
+
+    <!-- Booking Stats -->
+    <div class="kpi-grid" style="margin-bottom:2rem">
+      <div class="kpi-card">
+        <div class="kpi-value" id="total-bookings">—</div>
+        <div class="kpi-label">Total Bookings</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value" id="confirmed-count">—</div>
+        <div class="kpi-label">Confirmed</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value" id="cancelled-count">—</div>
+        <div class="kpi-label">Cancelled</div>
+      </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div style="display:flex;gap:.5rem;margin-bottom:1.5rem">
+      <button class="btn btn-primary btn-sm" id="tab-all"       onclick="filterBookings('all')">All</button>
+      <button class="btn btn-outline btn-sm" id="tab-confirmed" onclick="filterBookings('confirmed')">Confirmed</button>
+      <button class="btn btn-outline btn-sm" id="tab-cancelled" onclick="filterBookings('cancelled')">Cancelled</button>
+    </div>
+
+    <!-- Bookings Table -->
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Event</th>
+              <th>Category</th>
+              <th>Event Date</th>
+              <th>Booked On</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="bookings-body">
+            <tr><td colspan="7" style="text-align:center;padding:2rem"><div class="spinner" style="margin:auto"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="margin-top:1.5rem;text-align:center">
+      <a href="events.html" class="btn btn-primary">Browse More Events →</a>
+    </div>
+  </div>
+</div>
+
+<!-- Cancel Confirm Modal -->
+<div class="modal-overlay" id="cancel-modal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <h3 class="modal-title">Cancel Registration?</h3>
+      <button class="modal-close" onclick="closeModal('cancel-modal')">✕</button>
+    </div>
+    <p style="color:var(--text-secondary);margin-bottom:1.5rem">Are you sure you want to cancel your registration for <strong id="cancel-event-name"></strong>? This action cannot be undone.</p>
+    <div style="display:flex;gap:.75rem">
+      <button class="btn btn-danger btn-lg" style="flex:1" id="confirm-cancel-btn" onclick="confirmCancel()">Yes, Cancel</button>
+      <button class="btn btn-outline" onclick="closeModal('cancel-modal')">Keep It</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/utils.js"></script>
+<script>
+  if (!requireLogin()) { /* redirected */ }
+
+  const user = Session.get();
+  let allBookings = [];
+  let cancelBookingId = null;
+
+  function initProfile() {
+    document.getElementById('profile-name').textContent  = user.name;
+    document.getElementById('profile-email').textContent = user.email;
+    const initials = user.name.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+    document.getElementById('avatar-initials').textContent = initials;
+  }
+
+  async function loadBookings() {
+    try {
+      allBookings = await API.myBookings(user.id);
+    } catch {
+      allBookings = getDemoBookings();
+    }
+    updateStats();
+    renderBookings('all');
+  }
+
+  function updateStats() {
+    const confirmed = allBookings.filter(b => b.status === 'confirmed').length;
+    const cancelled = allBookings.filter(b => b.status === 'cancelled').length;
+    document.getElementById('total-bookings').textContent  = allBookings.length;
+    document.getElementById('confirmed-count').textContent = confirmed;
+    document.getElementById('cancelled-count').textContent = cancelled;
+  }
+
+  function filterBookings(status) {
+    ['all','confirmed','cancelled'].forEach(t => {
+      const btn = document.getElementById(`tab-${t}`);
+      btn.className = t === status ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+    });
+    renderBookings(status);
+  }
+
+  function renderBookings(statusFilter) {
+    const list = statusFilter === 'all' ? allBookings : allBookings.filter(b => b.status === statusFilter);
+    const tbody = document.getElementById('bookings-body');
+
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="7">
+        <div class="empty-state">
+          <div class="empty-state-icon">📋</div>
+          <h3>No bookings ${statusFilter !== 'all' ? `(${statusFilter})` : 'yet'}</h3>
+          <p>Head to the events page and register for something exciting!</p>
+        </div>
+      </td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map((b, i) => `
+      <tr>
+        <td style="color:var(--text-muted)">${i + 1}</td>
+        <td style="font-weight:600">${b.eventName || b.event_name}</td>
+        <td><span class="category-badge">${b.category || '—'}</span></td>
+        <td>${fmtDate(b.eventDate || b.event_date)}</td>
+        <td style="color:var(--text-secondary)">${fmtDate(b.bookingDate || b.booking_date)}</td>
+        <td><span class="badge ${b.status === 'confirmed' ? 'badge-success' : 'badge-danger'}">${b.status}</span></td>
+        <td>
+          ${b.status === 'confirmed'
+            ? `<button class="btn btn-danger btn-sm" onclick="openCancelModal(${b.bookingId || b.booking_id}, '${(b.eventName || b.event_name).replace(/'/g,"\\'")}')">Cancel</button>`
+            : `<span style="color:var(--text-muted);font-size:.8rem">—</span>`
+          }
+        </td>
+      </tr>`).join('');
+  }
+
+  function openCancelModal(id, name) {
+    cancelBookingId = id;
+    document.getElementById('cancel-event-name').textContent = name;
+    openModal('cancel-modal');
+  }
+
+  async function confirmCancel() {
+    const btn = document.getElementById('confirm-cancel-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div>';
+    try {
+      try { await API.cancelBooking(cancelBookingId); } catch { /* demo */ }
+      const booking = allBookings.find(b => (b.bookingId || b.booking_id) === cancelBookingId);
+      if (booking) booking.status = 'cancelled';
+      updateStats();
+      renderBookings('all');
+      closeModal('cancel-modal');
+      Toast.success('Booking cancelled successfully.');
+    } catch (err) {
+      Toast.error('Failed to cancel. Please try again.');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = 'Yes, Cancel';
+    }
+  }
+
+  function getDemoBookings() {
+    return [
+      { booking_id:1, event_name:'Tech Summit 2025',     category:'Technology', event_date:'2025-08-15', booking_date:'2025-07-01', status:'confirmed' },
+      { booking_id:2, event_name:'Startup Pitch Night',  category:'Business',   event_date:'2025-08-25', booking_date:'2025-07-02', status:'confirmed' },
+      { booking_id:3, event_name:'Photography Workshop', category:'Arts',       event_date:'2025-08-20', booking_date:'2025-07-03', status:'cancelled' },
+    ];
+  }
+
+  initProfile();
+  loadBookings();
+</script>
+</body>
+</html>

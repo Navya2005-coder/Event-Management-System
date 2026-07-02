@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EventHub – Event Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+
+<!-- ── Navigation ─────────────────────────────────────────────── -->
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">⚡ <span>Event</span>Hub</a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="events.html">Events</a></li>
+    <li><a href="my-bookings.html">My Bookings</a></li>
+  </ul>
+  <div class="nav-actions" id="nav-auth"></div>
+  <div class="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ── Hero ───────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-eyebrow">✦ Discover · Book · Experience</div>
+    <h1>Your next great<br><em>experience awaits</em></h1>
+    <p>Browse hundreds of events across technology, music, business, arts, and more — and register in seconds.</p>
+    <div class="hero-actions">
+      <a href="events.html" class="btn btn-primary btn-lg">Browse Events →</a>
+      <a href="register.html" class="btn btn-outline btn-lg">Create Account</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Stats ──────────────────────────────────────────────────── -->
+<div class="container">
+  <div class="stats-bar" id="stats-bar">
+    <div class="stat-item">
+      <div class="stat-number" id="stat-events">—</div>
+      <div class="stat-label">Events Listed</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number" id="stat-bookings">—</div>
+      <div class="stat-label">Registrations</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number" id="stat-categories">6+</div>
+      <div class="stat-label">Categories</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Featured Events ────────────────────────────────────────── -->
+<section class="page">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Upcoming Events</h2>
+      <a href="events.html" class="btn btn-outline btn-sm">View All →</a>
+    </div>
+    <div class="events-grid" id="featured-events">
+      <!-- populated by JS -->
+      <div class="card flex-center" style="min-height:180px;grid-column:1/-1">
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Categories ─────────────────────────────────────────────── -->
+<section style="padding: 0 0 3rem">
+  <div class="container">
+    <h2 class="section-title mb-2">Browse by Category</h2>
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+      <a href="events.html?cat=Technology" class="btn btn-outline">💻 Technology</a>
+      <a href="events.html?cat=Music"      class="btn btn-outline">🎵 Music</a>
+      <a href="events.html?cat=Business"   class="btn btn-outline">💼 Business</a>
+      <a href="events.html?cat=Arts"       class="btn btn-outline">🎨 Arts</a>
+      <a href="events.html?cat=Health"     class="btn btn-outline">🧘 Health</a>
+      <a href="events.html?cat=Food"       class="btn btn-outline">🍽 Food</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA Banner ─────────────────────────────────────────────── -->
+<section style="padding:0 0 3rem">
+  <div class="container">
+    <div class="card" style="background:linear-gradient(135deg,rgba(124,92,252,.15),rgba(90,63,212,.08));border-color:rgba(124,92,252,.3);text-align:center;padding:2.5rem">
+      <h2 style="font-size:1.6rem;font-weight:800;letter-spacing:-.02em;margin-bottom:.75rem">Ready to host your own event?</h2>
+      <p style="color:var(--text-secondary);margin-bottom:1.5rem">Admins can create and manage events from the dashboard.</p>
+      <a href="login.html?admin=1" class="btn btn-primary btn-lg">Admin Login →</a>
+    </div>
+  </div>
+</section>
+
+<script src="../js/utils.js"></script>
+<script>
+  // Load featured events (first 6) from the backend
+  async function loadFeatured() {
+    try {
+      const events = await API.getEvents();
+      const grid = document.getElementById('featured-events');
+      const slice = events.slice(0, 6);
+
+      document.getElementById('stat-events').textContent   = events.length;
+      document.getElementById('stat-bookings').textContent = '500+';
+
+      if (!slice.length) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">📅</div><h3>No events yet</h3><p>Check back soon!</p></div>';
+        return;
+      }
+
+      grid.innerHTML = slice.map(e => buildCard(e)).join('');
+    } catch {
+      // Fallback static preview when backend not connected
+      document.getElementById('stat-events').textContent   = '6';
+      document.getElementById('stat-bookings').textContent = '500+';
+      document.getElementById('featured-events').innerHTML = staticCards();
+    }
+  }
+
+  function buildCard(e) {
+    const pct = Math.round(((e.booked || 0) / e.capacity) * 100);
+    return `
+    <div class="event-card">
+      <div class="event-card-header">
+        <span class="category-badge">${e.category}</span>
+        <span style="font-size:.75rem;color:var(--text-muted)">${fmtDate(e.eventDate)}</span>
+      </div>
+      <div class="event-card-body">
+        <div class="event-name">${e.eventName}</div>
+        <div class="event-meta">
+          <div class="event-meta-item"><span class="icon">📍</span>${e.venue}</div>
+          <div class="event-meta-item"><span class="icon">👥</span>Capacity: ${e.capacity}</div>
+        </div>
+        <div class="capacity-bar-wrap">
+          <div class="capacity-label"><span>Seats filled</span><span>${pct}%</span></div>
+          <div class="capacity-bar"><div class="capacity-fill" style="width:${pct}%;background:${capacityColor(pct)}"></div></div>
+        </div>
+      </div>
+      <div class="event-card-footer">
+        <a href="events.html" class="btn btn-primary btn-sm" style="flex:1">Register →</a>
+      </div>
+    </div>`;
+  }
+
+  function staticCards() {
+    const data = [
+      { eventName:'Tech Summit 2025', category:'Technology', eventDate:'2025-08-15', venue:'HICC, Hyderabad', capacity:500, booked:320 },
+      { eventName:'Music Fest Hyderabad', category:'Music', eventDate:'2025-09-01', venue:'Lal Bahadur Stadium', capacity:2000, booked:1400 },
+      { eventName:'Startup Pitch Night', category:'Business', eventDate:'2025-08-25', venue:'T-Hub, Hyderabad', capacity:150, booked:90 },
+      { eventName:'Photography Workshop', category:'Arts', eventDate:'2025-08-20', venue:'Salar Jung Museum', capacity:50, booked:35 },
+      { eventName:'Yoga & Wellness Retreat', category:'Health', eventDate:'2025-09-10', venue:'Hussain Sagar Lake Front', capacity:200, booked:60 },
+      { eventName:'Food & Cuisine Expo', category:'Food', eventDate:'2025-08-30', venue:'HITEX Exhibition Centre', capacity:1000, booked:750 },
+    ];
+    return data.map(e => buildCard(e)).join('');
+  }
+
+  loadFeatured();
+</script>
+</body>
+</html>
