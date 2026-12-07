@@ -1,150 +1,214 @@
-# EventHub — VS Code Edition (No Tomcat / No Eclipse Needed)
+# EventHub – Event Management System
 
-This version runs with Java's built-in `HttpServer`. No Tomcat, no Servlet
-container, no WAR file. Just `javac` + `java`, straight from the VS Code
-terminal.
+**EventHub** is a Java-based Event Management System designed to simplify event organization, management, and booking. The application provides separate functionalities for administrators and users, allowing administrators to manage events while users can explore available events and make bookings.
 
----
+The project is built using **Core Java, JDBC, MySQL, HTML, CSS, and JavaScript**. It uses Java's built-in `HttpServer` to handle HTTP requests, so no external server such as Apache Tomcat is required.
 
-## Folder Structure
+## 🚀 Features
 
-```
+### Admin Module
+- Admin login and authentication.
+- Add, update, and delete events.
+- View and manage available events.
+- Manage user bookings.
+
+### User Module
+- User registration and login.
+- Browse available events.
+- View event details.
+- Book events.
+- Manage booking information.
+
+## 🛠️ Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Java | Backend development |
+| JDBC | Database connectivity |
+| MySQL | Database management |
+| HTML | Frontend structure |
+| CSS | Frontend styling |
+| JavaScript | Client-side functionality |
+| VS Code | Development environment |
+| Java HttpServer | HTTP server |
+
+## 📂 Project Structure
+
+```text
 EventManagementSystem-VSCode/
-├── src/com/eventmanagement/
-│   ├── model/        ← User, Admin, Event, Booking, Person (OOP classes)
-│   ├── service/      ← UserService, EventService, BookingService
-│   ├── util/         ← DatabaseConnection (JDBC)
-│   └── server/
-│       └── Main.java ← Entry point — starts the web server (replaces Tomcat)
-├── frontend/          ← HTML, CSS, JS (served directly by Main.java)
+│
+├── src/
+│   └── com/eventmanagement/
+│       ├── model/
+│       │   ├── User.java
+│       │   ├── Admin.java
+│       │   ├── Event.java
+│       │   ├── Booking.java
+│       │   └── Person.java
+│       │
+│       ├── service/
+│       │   ├── UserService.java
+│       │   ├── EventService.java
+│       │   └── BookingService.java
+│       │
+│       ├── util/
+│       │   └── DatabaseConnection.java
+│       │
+│       └── server/
+│           └── Main.java
+│
+├── frontend/
+│   ├── pages/
+│   ├── css/
+│   └── js/
+│
 ├── database/
-│   └── schema.sql     ← Run this in MySQL first
-├── lib/                ← Put mysql-connector-j-*.jar here
-├── run.sh              ← Mac/Linux: compile + run in one command
-├── run.bat             ← Windows: compile + run in one command
-└── .vscode/             ← Pre-configured launch settings
+│   └── schema.sql
+│
+├── lib/
+│   └── mysql-connector-j.jar
+│
+├── .vscode/
+├── run.sh
+└── run.bat
 ```
 
----
+## ⚙️ Prerequisites
 
-## STEP-BY-STEP: How to Run in VS Code
+Before running the project, install:
 
-### Step 1 — Install VS Code Extensions
+1. Java JDK 11 or above.
+2. Visual Studio Code.
+3. Extension Pack for Java (Microsoft).
+4. MySQL Community Server.
+5. MySQL Connector/J.
 
-Open VS Code → Extensions (Ctrl+Shift+X) → search and install:
-- **"Extension Pack for Java"** (by Microsoft) — this gives you Java IntelliSense, debugging, and Run buttons.
+## 💻 Installation and Setup
 
-### Step 2 — Install MySQL & Create the Database
+### Step 1: Clone the Repository
 
-If MySQL isn't installed yet, install MySQL Community Server, then:
+```bash
+git clone https://github.com/Navya2005-coder/Event-Management-System.git
+```
+
+Navigate to the project folder:
+
+```bash
+cd Event-Management-System
+```
+
+### Step 2: Configure MySQL Database
+
+Start your MySQL server and execute the SQL schema:
 
 ```bash
 mysql -u root -p < database/schema.sql
 ```
 
-This creates the `event_management_db` database with sample data.
+This creates the `event_management_db` database and initializes the required tables and sample data.
 
-### Step 3 — Set Your MySQL Password
+### Step 3: Configure Database Credentials
 
-Open `src/com/eventmanagement/util/DatabaseConnection.java` in VS Code and edit:
+Open:
+
+```text
+src/com/eventmanagement/util/DatabaseConnection.java
+```
+
+Update your MySQL credentials:
 
 ```java
 private static final String DB_PASSWORD = "your_actual_mysql_password";
 ```
 
-### Step 4 — Download the MySQL JDBC Driver
+### Step 4: Add MySQL JDBC Driver
 
-Download **mysql-connector-j-8.x.x.jar** from:
+Download MySQL Connector/J:
+
 https://dev.mysql.com/downloads/connector/j/
 
-Place the `.jar` file inside the `lib/` folder of this project:
-```
-EventManagementSystem-VSCode/lib/mysql-connector-j-8.x.x.jar
-```
+Place the downloaded JAR file inside the `lib` directory.
 
-### Step 5 — Open the Project Folder in VS Code
+### Step 5: Open in Visual Studio Code
 
-`File → Open Folder` → select `EventManagementSystem-VSCode`.
+1. Open Visual Studio Code.
+2. Select **File → Open Folder**.
+3. Choose the cloned project folder.
+4. Wait for the Java extensions to initialize.
 
-Wait a few seconds — VS Code's Java extension will auto-detect `src/` as the
-source folder (already configured in `.vscode/settings.json`).
-
-### Step 6 — Run It
-
-You have **3 ways** to run — pick whichever is easiest:
-
-#### ▶ Option A: Terminal (simplest, works everywhere)
-Open VS Code's integrated terminal (`` Ctrl+` ``) and run:
-
-**Mac/Linux:**
-```bash
-./run.sh
-```
+### Step 6: Run the Application
 
 **Windows:**
+
 ```bash
 run.bat
 ```
 
-#### ▶ Option B: VS Code "Run" button
-1. Open `src/com/eventmanagement/server/Main.java`
-2. Click the **▶ Run** button that appears above the `main` method
-   (requires the MySQL jar to also be added as a referenced library —
-   already configured via `.vscode/settings.json`)
+**Mac/Linux:**
 
-#### ▶ Option C: Debug panel
-Press `F5` — VS Code will use the pre-configured `.vscode/launch.json`.
-
-### Step 7 — Open the App in Your Browser
-
-Once you see this in the terminal:
-```
-EventHub server started!
-Open in browser: http://localhost:8080/pages/index.html
+```bash
+./run.sh
 ```
 
-Open that URL in your browser. Done! 🎉
+Alternatively, open `Main.java` and use the Run button in VS Code.
 
----
+### Step 7: Access the Application
 
-## Demo Credentials
+After successfully starting the server, open:
 
-| Role  | Email | Password |
-|-------|-------|----------|
+```text
+http://localhost:8080/pages/index.html
+```
+
+## 🔐 Demo Login Credentials
+
+| Role | Email | Password |
+|---|---|---|
 | Admin | admin@events.com | admin123 |
-| User  | alice@example.com | password123 |
+| User | alice@example.com | password123 |
 
----
+*Note: These are sample credentials. Actual login availability depends on the database initialization.*
 
-## Troubleshooting
+## 🧠 Object-Oriented Programming Concepts
 
-**"package com.sun.net.httpserver does not exist"**
-→ You're likely on a stripped-down JRE. Install a full **JDK** (not just JRE) — Java 11 or 17 from https://adoptium.net
+The project demonstrates important OOP concepts:
 
-**"Communications link failure" / "Access denied for user"**
-→ MySQL isn't running, or the password in `DatabaseConnection.java` is wrong.
+- **Encapsulation:** Data and methods are organized within classes.
+- **Inheritance:** Common properties and behaviors are shared through parent and child classes.
+- **Polymorphism:** Methods can support different implementations.
+- **Abstraction:** Implementation details are separated from essential functionality.
 
-**"ClassNotFoundException: com.mysql.cj.jdbc.Driver"**
-→ The MySQL jar isn't in `lib/`, or your `javac`/`java` command didn't include `-cp "lib/*"`.
+## 🗄️ Database
 
-**Port 8080 already in use**
-→ Edit `private static final int PORT = 8080;` in `Main.java` to e.g. `8081`.
+MySQL is used to store and manage application data, including:
 
-**Blank page / 404 in browser**
-→ Make sure you're running the server from the project's root folder (where the `frontend/` folder lives), not from inside `src/`.
+- User information.
+- Administrator information.
+- Event details.
+- Booking information.
 
----
+JDBC provides connectivity between the Java application and the MySQL database.
 
-## What Changed vs. the Tomcat/Servlet Version
+## ⚡ Troubleshooting
 
-| Tomcat Version | VS Code Version |
+| Error | Solution |
 |---|---|
-| `UserServlet`, `EventServlet`, `BookingServlet` (3 files) | All merged into one `Main.java` using `HttpServer` |
-| Needs `web.xml`, WAR packaging | No XML, no WAR — just `.java` files |
-| Needs Tomcat installed | Needs only JDK |
-| Frontend served via Tomcat's webapps folder | Frontend served directly by `Main.java` from `frontend/` |
+| MySQL connection failure | Check whether MySQL is running and verify credentials. |
+| JDBC Driver not found | Ensure MySQL Connector/J is inside the `lib` folder. |
+| Port 8080 already in use | Change the port number in `Main.java`. |
+| Page not found | Run the application from the project root directory. |
+| HttpServer package not found | Install a full JDK instead of a JRE. |
 
-The **Model** (`User`, `Admin`, `Event`, `Booking`) and **Service** layers
-(`UserService`, `EventService`, `BookingService`) are **100% unchanged** —
-all OOP concepts (Encapsulation, Inheritance, Polymorphism, Abstraction)
-remain exactly as before.
+## 🎯 Project Objective
+
+The main objective of EventHub is to develop a simple and efficient event management application using Java and database connectivity. It provides practical experience with Java programming, object-oriented design, JDBC, MySQL, and frontend development.
+
+## 👩‍💻 Author
+
+**Navya Sri Muthyala**
+
+- GitHub: https://github.com/Navya2005-coder
+
+## 📜 License
+
+This project is developed for educational and academic purposes.
